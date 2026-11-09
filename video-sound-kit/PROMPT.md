@@ -15,7 +15,9 @@ land(멈추는 프레임) · appear(요소 등장). 공모전 영상은 과하�
 핵심 메시지 공개)는 영상 전체에서 2~3개 이하. 차분한 영상이면 "energy": "calm".
 내레이션이 있으면 voice에 넣어 배경음이 자동으로 내려가게 한다.
 
-2 소리  기본은 sound-layer 라이브러리(전부 CC0):
+2 소리  sfx.py kit 결과가 0개이면(클라우드 세션은 kenney.nl·freesound가 403으로 막음) 접속을
+우회하지 말고 README의 "earshot만 쓰는 경로"로 바로 넘어간다.
+기본은 sound-layer 라이브러리(전부 CC0):
   uv run sound-layer/scripts/sfx.py browse --type <type> --like "<재질, 무게, 분위기>"
   audio/browse.png를 보고 고른 id를 큐에 넣는다. 종류 이름만("click") 쓰지 말고 id를 쓴다:
   기본음이 없는 종류는 나중에 추가한 소리까지 돌아가며 섞이기 때문이다.

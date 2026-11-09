@@ -47,16 +47,33 @@ Claude가 코드(Remotion 등)로 만드는 공모전 영상에 **저작권 걱�
 - 네트워크: opus-sound-layer 라이브러리를 처음 받을 때 `kenney.nl`, `cdn.freesound.org`, 추가 검색 시 `api.openverse.org`.
   earshot은 설치 후 인터넷이 필요 없습니다 (효과음 생성 `sfx` / `kit` 명령은 모델도 쓰지 않음).
 
+> **클라우드 세션에서는 opus-sound-layer 라이브러리를 받을 수 없습니다** (2026-11-09 시험).
+> 네트워크를 열어도 kenney.nl과 cdn.freesound.org가 클라우드 서버의 접속을 403으로 거부해서 `sfx.py kit`이 0개로 끝납니다.
+> 라이브러리는 **내 PC에서** 받고, 클라우드에서는 아래 "earshot만 쓰는 경로"로 작업합니다.
+> 배치(`mix.py`)와 검사(`qa.py`)는 클라우드에서도 잘 돌아갑니다.
+
 ```bash
 # 뼈대
 git clone https://github.com/Bodila51/opus-sound-layer sound-layer
 git -C sound-layer checkout 52ac266a24b7dfd3cd06a28c34d5af360a8d7586
-uv run sound-layer/scripts/sfx.py kit            # 첫 실행은 라이브러리 다운로드 (10분 내외)
+uv run sound-layer/scripts/sfx.py kit            # 첫 실행은 라이브러리 다운로드 (10분 내외, 내 PC에서)
 
-# 보조 (설치 시 PyTorch까지 받아서 용량이 큼. 효과음 생성만 쓰면 모델 다운로드는 필요 없음)
-uv tool install "earshot @ git+https://github.com/Leonxlnx/earshot@4ac3d2ac2b151e1c23376f9ce7f3047a17050013"
-earshot sfx list --kind notify
+# 보조: 효과음 생성만 쓸 거면 PyTorch 없이 가볍게 설치 (sfx / kit 명령은 PyTorch를 쓰지 않음)
+uv venv es-venv --python 3.12
+VIRTUAL_ENV=es-venv uv pip install numpy scipy soundfile soxr librosa pyloudnorm scikit-learn pillow matplotlib
+VIRTUAL_ENV=es-venv uv pip install --no-deps "earshot @ git+https://github.com/Leonxlnx/earshot@4ac3d2ac2b151e1c23376f9ce7f3047a17050013"
+es-venv/bin/earshot sfx list
 ```
+
+### earshot만 쓰는 경로 (클라우드, 인터넷 없음)
+1. `earshot kit init --preset calm -o audio/es-kit.json && earshot kit render audio/es-kit.json --out audio/es-kit`
+   → 차분한 효과음 64개를 16초 만에 만들고 자체 검사까지 끝냅니다.
+2. 장면에 꼭 맞는 소리는 `earshot sfx render <id> -o audio/own/<이름>.wav`로 만들고 `earshot sfx check`로 확인합니다.
+   (시험에서 `pro_pop/bloop`은 "싸구려처럼 들림" 경고를 받아 `fit/pop/mouth_plop`으로 바꿨습니다.)
+3. 큐 시트에 그 wav 경로를 바로 넣고, `audio/sources.json`에 `"license": "earshot"`으로 적습니다.
+4. 배경음악이 없으면 `qa.py`가 무음 구간으로 실패시킵니다. 유료·CC0 음악이 없을 때는 earshot `pluck/kalimba_soft`
+   음을 이어 붙여 배경음악을 만들 수 있습니다. 다만 UI 효과음과 음색이 겹쳐 효과음이 묻히기 쉬우니,
+   실제 영상에는 결이 다른 음악(패드, 피아노 등)을 쓰는 편이 낫습니다.
 
 ## 영상 한 편 작업 순서
 
